@@ -34,12 +34,14 @@ update_spec() {
   current_version="$(awk '/^%global upstream_version / { print $3; exit }' "$spec_file")"
 
   local x86_asset x86_sha arm_asset arm_sha
-  x86_asset="$(jq -er --arg v "T3-Code-${version}-x86_64.AppImage" --arg u "${asset_prefix}-x86_64.AppImage" '
+  if ! x86_asset="$(jq -er --arg v "T3-Code-${version}-x86_64.AppImage" --arg u "${asset_prefix}-x86_64.AppImage" '
     [.assets[] | select(.name == $v or .name == $u)] | select(length == 1) | .[0] | "\(.name)\t\(.digest // "")"
-  ' <<<"$rel_json")"
-  arm_asset="$(jq -er --arg v "T3-Code-${version}-arm64.AppImage" --arg u "${asset_prefix}-arm64.AppImage" '
+  ' <<<"$rel_json" 2>/dev/null)" || ! arm_asset="$(jq -er --arg v "T3-Code-${version}-arm64.AppImage" --arg u "${asset_prefix}-arm64.AppImage" '
     [.assets[] | select(.name == $v or .name == $u)] | select(length == 1) | .[0] | "\(.name)\t\(.digest // "")"
-  ' <<<"$rel_json")"
+  ' <<<"$rel_json" 2>/dev/null)"; then
+    echo "[$channel] Release $tag is missing x86_64 or arm64 AppImage asset (likely still uploading); skipping for now."
+    return 0
+  fi
 
   local x86_name x86_digest arm_name arm_digest
   IFS=$'\t' read -r x86_name x86_digest <<<"$x86_asset"
@@ -48,8 +50,8 @@ update_spec() {
   arm_sha="${arm_digest#sha256:}"
 
   if [[ ! "$x86_sha" =~ ^[0-9a-f]{64}$ ]] || [[ ! "$arm_sha" =~ ^[0-9a-f]{64}$ ]]; then
-    echo "Release $tag is missing valid SHA-256 digests (x86_64='$x86_sha', arm64='$arm_sha')." >&2
-    exit 1
+    echo "[$channel] Release $tag is missing valid SHA-256 digests (x86_64='$x86_sha', arm64='$arm_sha'); skipping for now."
+    return 0
   fi
 
   local cur_x86_sha cur_arm_sha

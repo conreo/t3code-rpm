@@ -1,0 +1,10 @@
+*.rpm
+*.src.rpm
+*.AppImage
+BUILD/
+BUILDROOT/
+RPMS/
+SOURCES/
+SPECS/
+SRPMS/
+squashfs-root/

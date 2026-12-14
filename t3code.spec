@@ -29,6 +29,7 @@ Source2:        https://raw.githubusercontent.com/pingdotgg/t3code/v%{upstream_v
 Source3:        https://raw.githubusercontent.com/pingdotgg/t3code/v%{upstream_version}/apps/desktop/resources/linux/com.t3tools.t3code.metainfo.xml#/%{name}-%{upstream_version}-metainfo.xml
 ExclusiveArch:  x86_64 aarch64
 
+BuildRequires:  appstream
 BuildRequires:  desktop-file-utils
 Requires:       alsa-lib
 Requires:       at-spi2-core
@@ -122,6 +123,7 @@ install -Dm644 %{SOURCE2} %{buildroot}%{_licensedir}/%{name}/LICENSE
 
 %check
 desktop-file-validate %{buildroot}%{_datadir}/applications/%{desktop_id}.desktop
+appstreamcli validate --no-net %{buildroot}%{_metainfodir}/com.t3tools.t3code.metainfo.xml
 
 %files
 %license %{_licensedir}/%{name}/LICENSE

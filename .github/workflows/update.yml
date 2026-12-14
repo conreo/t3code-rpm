@@ -15,8 +15,9 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Update spec files from upstream releases
         env:
@@ -47,7 +48,7 @@ jobs:
       - name: Validate updated specs with rpmspec (Fedora container)
         if: steps.changed.outputs.any == 'true'
         run: |
-          docker run --rm -v "$PWD:/work:ro" fedora:44 bash -euo pipefail -c '
+          docker run --rm -v "$PWD:/work:ro" fedora:latest bash -euo pipefail -c '
             dnf -y install rpm-build >/dev/null
             rpmspec -P /work/t3code.spec >/dev/null
             rpmspec -P /work/t3code-nightly.spec >/dev/null
@@ -84,9 +85,9 @@ jobs:
           base="${COPR_WEBHOOK_BASE%/}"
           if [[ "${{ steps.changed.outputs.stable }}" == "true" ]]; then
             echo "Triggering COPR build for t3code"
-            curl -fsS -X POST "${base}/t3code/"
+            curl -fsS --retry 3 --retry-delay 5 --retry-all-errors -X POST "${base}/t3code/"
           fi
           if [[ "${{ steps.changed.outputs.nightly }}" == "true" ]]; then
             echo "Triggering COPR build for t3code-nightly"
-            curl -fsS -X POST "${base}/t3code-nightly/"
+            curl -fsS --retry 3 --retry-delay 5 --retry-all-errors -X POST "${base}/t3code-nightly/"
           fi
