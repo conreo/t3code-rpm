@@ -1,0 +1,92 @@
+name: Update RPM specs
+
+on:
+  schedule:
+    - cron: "17 */2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-specs
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Update spec files from upstream releases
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          chmod +x scripts/update-specs.sh
+          ./scripts/update-specs.sh
+
+      - name: Detect changed packages
+        id: changed
+        run: |
+          stable_changed=false
+          nightly_changed=false
+          if ! git diff --quiet t3code.spec; then
+            stable_changed=true
+          fi
+          if ! git diff --quiet t3code-nightly.spec; then
+            nightly_changed=true
+          fi
+          echo "stable=$stable_changed" >> "$GITHUB_OUTPUT"
+          echo "nightly=$nightly_changed" >> "$GITHUB_OUTPUT"
+          if [[ "$stable_changed" == "true" || "$nightly_changed" == "true" ]]; then
+            echo "any=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "any=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Validate updated specs with rpmspec (Fedora container)
+        if: steps.changed.outputs.any == 'true'
+        run: |
+          docker run --rm -v "$PWD:/work:ro" fedora:44 bash -euo pipefail -c '
+            dnf -y install rpm-build >/dev/null
+            rpmspec -P /work/t3code.spec >/dev/null
+            rpmspec -P /work/t3code-nightly.spec >/dev/null
+          '
+
+      - name: Commit and push updated specs
+        if: steps.changed.outputs.any == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add t3code.spec t3code-nightly.spec
+          parts=()
+          if [[ "${{ steps.changed.outputs.stable }}" == "true" ]]; then
+            v="$(awk '/^%global upstream_version / { print $3; exit }' t3code.spec)"
+            parts+=("t3code v${v}")
+          fi
+          if [[ "${{ steps.changed.outputs.nightly }}" == "true" ]]; then
+            v="$(awk '/^%global upstream_version / { print $3; exit }' t3code-nightly.spec)"
+            parts+=("t3code-nightly v${v}")
+          fi
+          msg="chore: update $(IFS=', '; echo "${parts[*]}")"
+          git commit -m "$msg"
+          git push
+
+      - name: Trigger COPR rebuild for changed package(s)
+        if: steps.changed.outputs.any == 'true'
+        env:
+          COPR_WEBHOOK_BASE: ${{ secrets.COPR_WEBHOOK_BASE }}
+        run: |
+          if [[ -z "${COPR_WEBHOOK_BASE:-}" ]]; then
+            echo "COPR_WEBHOOK_BASE secret is not configured; skipping webhook trigger."
+            exit 0
+          fi
+          base="${COPR_WEBHOOK_BASE%/}"
+          if [[ "${{ steps.changed.outputs.stable }}" == "true" ]]; then
+            echo "Triggering COPR build for t3code"
+            curl -fsS -X POST "${base}/t3code/"
+          fi
+          if [[ "${{ steps.changed.outputs.nightly }}" == "true" ]]; then
+            echo "Triggering COPR build for t3code-nightly"
+            curl -fsS -X POST "${base}/t3code-nightly/"
+          fi
