@@ -1,9 +1,9 @@
 %global channel stable
-%global upstream_version 0.1.16
+%global upstream_version 0.1.17
 %global asset_x86_64 T3-Code-x86_64.AppImage
-%global sha256_x86_64 a2ac3008b3335247ec097d3e09d08caf43ce7187fd40f46f930f0d4e4313c8de
+%global sha256_x86_64 95b89aa63ab319dca5c8179750d07d23b8fbc1ee0d5069101e7a40997e9269c4
 %global asset_aarch64 T3-Code-arm64.AppImage
-%global sha256_aarch64 359f990bff8c9560baaadcc883c2c5524d2c5014b376744044b4dce0b3c3c7f9
+%global sha256_aarch64 1fdafc664f8dc47089733c3b4675d2fddd19a0b0745d7a29fda8e1c681eea17d
 
 %global pkgname t3code
 %global desktop_id com.t3tools.t3code
@@ -18,7 +18,7 @@
 AutoReqProv: no
 
 Name:           %{pkgname}
-Version:        0.1.16
+Version:        0.1.17
 Release:        1%{?dist}
 Summary:        %{summary_text}
 License:        MIT
@@ -135,5 +135,8 @@ appstreamcli validate --no-net %{buildroot}%{_metainfodir}/com.t3tools.t3code.me
 %{_metainfodir}/com.t3tools.t3code.metainfo.xml
 
 %changelog
+* Sat Dec 19 2026 Automation <actions@github.com> - 0.1.17-1
+- Repackage upstream v0.1.17 (x86_64 + aarch64, SHA-256 verified)
+
 * Mon Dec 14 2026 conreo <conreo@users.noreply.github.com> - 0.1.16-1
 - Repackage upstream v0.1.16 (x86_64 + aarch64, SHA-256 verified)
