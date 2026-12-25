@@ -16,6 +16,16 @@ sudo dnf copr enable ramdomme/t3code
 sudo dnf install t3code-nightly
 ```
 
+### Optional: hard-lock telemetry off (`t3code-policy-no-telemetry`)
+
+Install the optional `noarch` managed-policy package (works with both `t3code` and `t3code-nightly`):
+
+```bash
+sudo dnf install t3code-policy-no-telemetry
+```
+
+This installs `/etc/t3code/policy.json` (`limits.telemetry = false`, `limits.updates.mode = "off"`), which overrides UI settings and environment variables to hard-disable product analytics, Axiom relay tracing, agent feedback delivery, and background update checks.
+
 ## Packaging highlights
 
 - **SHA-256 verified** against upstream GitHub release asset digests before extracting

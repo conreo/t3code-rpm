@@ -95,7 +95,7 @@ PY
   echo "[$channel] Updated $spec_file to $tag ($rpm_version)."
 }
 
-stable_rel="$(jq -c '[.[] | select(.draft == false and .prerelease == false and (.tag_name | test("^v[0-9]+\\.[0-9]+\\.[0-9]+$")))] | .[0]' <<<"$releases_json")"
+stable_rel="$(api_get "repos/${upstream_repo}/releases/latest" | jq -c 'select(.draft == false and .prerelease == false and (.tag_name | test("^v[0-9]+\\.[0-9]+\\.[0-9]+$")))')"
 nightly_rel="$(jq -c '[.[] | select(.draft == false and .prerelease == true and (.tag_name | test("^v[0-9]+\\.[0-9]+\\.[0-9]+-nightly\\.[0-9]{8}\\.[0-9]+$")))] | .[0]' <<<"$releases_json")"
 
 if [[ -n "$stable_rel" && "$stable_rel" != "null" ]]; then

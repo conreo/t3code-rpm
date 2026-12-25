@@ -19,7 +19,7 @@ AutoReqProv: no
 
 Name:           %{pkgname}
 Version:        0.1.17
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        %{summary_text}
 License:        MIT
 URL:            https://github.com/pingdotgg/t3code
@@ -48,6 +48,15 @@ Requires:       xdg-utils
 %description
 T3 Code is an open-source desktop app for coding agents. Work with your existing
 agent subscriptions, review code changes, and run commands in your projects.
+
+%package policy-no-telemetry
+Summary:        Machine-wide T3 Code managed policy disabling telemetry and background update checks
+BuildArch:      noarch
+
+%description policy-no-telemetry
+Installs /etc/t3code/policy.json to hard-lock T3 Code telemetry, relay tracing,
+agent feedback delivery, and background update checks off across both t3code
+and t3code-nightly installs.
 
 %prep
 %setup -q -c -T
@@ -121,6 +130,19 @@ grep -q '%{desktop_id}.desktop' %{buildroot}%{_metainfodir}/com.t3tools.t3code.m
 
 install -Dm644 %{SOURCE2} %{buildroot}%{_licensedir}/%{name}/LICENSE
 
+install -Dm644 /dev/stdin %{buildroot}%{_sysconfdir}/t3code/policy.json <<'EOF'
+{
+  "schemaVersion": 1,
+  "organization": "Local",
+  "limits": {
+    "telemetry": false,
+    "updates": {
+      "mode": "off"
+    }
+  }
+}
+EOF
+
 %check
 desktop-file-validate %{buildroot}%{_datadir}/applications/%{desktop_id}.desktop
 appstreamcli validate --no-net %{buildroot}%{_metainfodir}/com.t3tools.t3code.metainfo.xml
@@ -134,7 +156,14 @@ appstreamcli validate --no-net %{buildroot}%{_metainfodir}/com.t3tools.t3code.me
 %{_datadir}/icons/hicolor/*/apps/%{name}.png
 %{_metainfodir}/com.t3tools.t3code.metainfo.xml
 
+%files policy-no-telemetry
+%dir %{_sysconfdir}/t3code
+%config(noreplace) %{_sysconfdir}/t3code/policy.json
+
 %changelog
+* Fri Dec 25 2026 conreo <conreo@users.noreply.github.com> - 0.1.17-2
+- Add optional noarch t3code-policy-no-telemetry subpackage (/etc/t3code/policy.json)
+
 * Sat Dec 19 2026 Automation <actions@github.com> - 0.1.17-1
 - Repackage upstream v0.1.17 (x86_64 + aarch64, SHA-256 verified)
 

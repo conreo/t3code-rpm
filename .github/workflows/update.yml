@@ -4,6 +4,17 @@ on:
   schedule:
     - cron: "17 */2 * * *"
   workflow_dispatch:
+    inputs:
+      rebuild:
+        description: "Force COPR rebuild even when upstream version is unchanged"
+        required: false
+        default: "auto"
+        type: choice
+        options:
+          - auto
+          - t3code
+          - t3code-nightly
+          - both
 
 permissions:
   contents: write
@@ -74,7 +85,7 @@ jobs:
           git push
 
       - name: Trigger COPR rebuild for changed package(s)
-        if: steps.changed.outputs.any == 'true'
+        if: steps.changed.outputs.any == 'true' || (github.event_name == 'workflow_dispatch' && inputs.rebuild != 'auto')
         env:
           COPR_WEBHOOK_BASE: ${{ secrets.COPR_WEBHOOK_BASE }}
         run: |
@@ -83,11 +94,12 @@ jobs:
             exit 0
           fi
           base="${COPR_WEBHOOK_BASE%/}"
-          if [[ "${{ steps.changed.outputs.stable }}" == "true" ]]; then
+          rebuild="${{ inputs.rebuild || 'auto' }}"
+          if [[ "${{ steps.changed.outputs.stable }}" == "true" || "$rebuild" == "t3code" || "$rebuild" == "both" ]]; then
             echo "Triggering COPR build for t3code"
             curl -fsS --retry 3 --retry-delay 5 --retry-all-errors -X POST "${base}/t3code/"
           fi
-          if [[ "${{ steps.changed.outputs.nightly }}" == "true" ]]; then
+          if [[ "${{ steps.changed.outputs.nightly }}" == "true" || "$rebuild" == "t3code-nightly" || "$rebuild" == "both" ]]; then
             echo "Triggering COPR build for t3code-nightly"
             curl -fsS --retry 3 --retry-delay 5 --retry-all-errors -X POST "${base}/t3code-nightly/"
           fi
