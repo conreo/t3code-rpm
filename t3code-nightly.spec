@@ -1,9 +1,9 @@
 %global channel nightly
-%global upstream_version 0.1.19-nightly.20261227.6872
+%global upstream_version 0.1.19-nightly.20261227.6885
 %global asset_x86_64 T3-Code-Nightly-x86_64.AppImage
-%global sha256_x86_64 1aaddcd02cf86e52ab7c89c28c5d7cefb601bb46b0cff3be0ead16fef0ca2d31
+%global sha256_x86_64 3779650756bc1b5170680ae328673566677e8482e6c42cc5483b5c08041ec6b2
 %global asset_aarch64 T3-Code-Nightly-arm64.AppImage
-%global sha256_aarch64 16e72412a55e71d59e9a639001aaa452e5e1705eab7403661b44978ee9ab635b
+%global sha256_aarch64 f2914c36d6b0292e7cf2fdc75fde5e0ced61fa78b4e19ada111de60da1b38cf2
 %global pkgname t3code-nightly
 %global desktop_id com.t3tools.t3code.nightly
 %global display_name T3 Code Nightly
@@ -17,7 +17,7 @@
 AutoReqProv: no
 
 Name:           %{pkgname}
-Version:        0.1.19~nightly.20261227.6872
+Version:        0.1.19~nightly.20261227.6885
 Release:        1%{?dist}
 Summary:        %{summary_text}
 License:        MIT
@@ -125,6 +125,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/%{desktop_id}.desktop
 %{_datadir}/icons/hicolor/*/apps/%{name}.png
 
 %changelog
+* Sun Dec 27 2026 Automation <actions@github.com> - 0.1.19~nightly.20261227.6885-1
+- Repackage upstream v0.1.19-nightly.20261227.6885 (x86_64 + aarch64, SHA-256 verified)
+
 * Sun Dec 27 2026 Automation <actions@github.com> - 0.1.19~nightly.20261227.6872-1
 - Repackage upstream v0.1.19-nightly.20261227.6872 (x86_64 + aarch64, SHA-256 verified)
 
